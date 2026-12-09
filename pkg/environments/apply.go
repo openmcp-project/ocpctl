@@ -13,6 +13,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 func Apply(ctx context.Context, name string, cfg *config.Environment, cp providers.ClusterProvider) error {
@@ -41,7 +42,19 @@ func applyPlatformResources(ctx context.Context, environment string, cfg *config
 	log := logging.FromContext(ctx)
 
 	log.Info("Building platform cluster client")
-	manager, err := buildPlatformResources(environment, cfg, cp)
+	c, err := cp.PlatformClusterClient(environment)
+	if err != nil {
+		return fmt.Errorf("building platform cluster client: %w", err)
+	}
+
+	log.Info("Installing OCM CRDs")
+	err = platform.InstallOCMCRDs(ctx, c)
+	if err != nil {
+		return fmt.Errorf("installing OCM CRDs: %w", err)
+	}
+
+	log.Info("Building platform resources")
+	manager, err := buildPlatformResources(environment, cfg, c)
 	if err != nil {
 		return err
 	}
@@ -73,7 +86,7 @@ func applyPlatformResources(ctx context.Context, environment string, cfg *config
 	}
 }
 
-func buildPlatformResources(environment string, cfg *config.Environment, cp providers.ClusterProvider) (*resources.Manager, error) {
+func buildPlatformResources(environment string, cfg *config.Environment, c client.Client) (*resources.Manager, error) {
 	clusterProviderImage := ""
 	for _, cpSpec := range cfg.Spec.ClusterProviders {
 		if cpSpec.Name == "kind" {
@@ -86,11 +99,6 @@ func buildPlatformResources(environment string, cfg *config.Environment, cp prov
 	}
 	if cfg.Spec.Namespace == "" {
 		return nil, fmt.Errorf("namespace must not be empty")
-	}
-
-	c, err := cp.PlatformClusterClient(environment)
-	if err != nil {
-		return nil, fmt.Errorf("building platform cluster client: %w", err)
 	}
 
 	nsResource := platform.OperatorNamespace(cfg.Spec.Namespace)
@@ -125,9 +133,15 @@ func buildPlatformResources(environment string, cfg *config.Environment, cp prov
 		return nil, fmt.Errorf("generating flux resources: %w", err)
 	}
 	platformCluster.AddResources(fluxResources...)
+	platformCluster.AddResources(platform.BaseComponentObject(cfg.Spec.Namespace))
 
 	for _, sp := range cfg.Spec.ServiceProviders {
 		platformCluster.AddResources(platform.ServiceProvider(sp.Name, sp.Image, deployment))
+		discoveryResources, err := platform.DiscoveryObjects(sp, cfg.Spec.Namespace)
+		if err != nil {
+			return nil, fmt.Errorf("building discovery resources for %q: %w", sp.Name, err)
+		}
+		platformCluster.AddResources(discoveryResources...)
 	}
 	for _, ps := range cfg.Spec.PlatformServices {
 		psResource := platform.PlatformService(ps.Name, ps.Image, deployment)

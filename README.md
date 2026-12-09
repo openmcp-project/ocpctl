@@ -110,6 +110,40 @@ The following fields are provided to configure the deployed flux instance
 | `networkPolicy` | `bool` | `true` | Whether to install Flux's default NetworkPolicy resources |
 | `tolerationKeys` | `[]string` | `[]` | Toleration keys added to all Flux controller deployments |
 
+#### Discoverable Components
+
+A service provider can declare discoverable components. For each one, ocpctl seeds the OCM resources a service provider needs to resolve components locally — a shared base `Component` plus one `Discovery` object per discovery ID, with their status pre-populated. This replaces a live OCM resolution flow so a service provider can resolve its components in a local environment.
+
+Components are declared under a service provider's `discoveries` field, keyed by discovery ID:
+
+```yaml
+spec:
+  serviceProviders:
+    - name: crossplane
+      image: ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.0
+      discoveries:
+        crossplane:
+          - version: v1.0.0
+            imageAccessURL: ghcr.io/openmcp-project/crossplane-image:1.0.0
+            chartAccessURL: ghcr.io/openmcp-project/crossplane-chart:1.0.0
+        providers:
+          - name: provider-btp
+            version: v2.3.2
+            imageAccessURL: ghcr.io/sap/crossplane-provider-btp:v2.3.2
+          - name: provider-kubernetes
+            version: v1.4.1
+            imageAccessURL: ghcr.io/crossplane-contrib/provider-kubernetes:v1.4.1
+```
+
+Each component entry supports the following fields:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | No | Component name, also stamped on the component-match label. Defaults to the discovery ID. |
+| `version` | `string` | Yes | Component version. |
+| `imageAccessURL` | `string` | No | When set, adds an `image` resource with this OCI access URL. |
+| `chartAccessURL` | `string` | No | When set, adds a `helmChart` resource with this OCI access URL. |
+
 ## Multiple environments
 
 Each environment gets its own set of kind clusters prefixed with the environment name (e.g. `my-env-platform`), so multiple environments can coexist on the same machine.

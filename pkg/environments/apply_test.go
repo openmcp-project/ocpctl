@@ -2,6 +2,7 @@ package environments
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -9,6 +10,8 @@ import (
 	"github.com/openmcp-project/ocpctl/pkg/config"
 	"github.com/openmcp-project/ocpctl/pkg/logging"
 	"github.com/openmcp-project/ocpctl/pkg/testutils"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -21,7 +24,6 @@ func TestBuildPlatformResources(t *testing.T) {
 	tests := []struct {
 		name          string
 		cfg           config.Environment
-		fp            testutils.FakeProvider
 		wantErr       string
 		wantResources int
 	}{
@@ -45,18 +47,6 @@ func TestBuildPlatformResources(t *testing.T) {
 			wantErr: "namespace must not be empty",
 		},
 		{
-			name: "client error",
-			cfg: config.Environment{
-				Spec: config.EnvironmentSpec{
-					Namespace:        "test-ns",
-					ClusterProviders: []config.ComponentSpec{{Name: "kind", Image: kindImage}},
-					Operator:         config.OperatorSpec{Image: operatorImage},
-				},
-			},
-			fp:      testutils.FakeProvider{ClientErr: fmt.Errorf("client error")},
-			wantErr: "building platform cluster client",
-		},
-		{
 			name: "base only (cluster provider, operator, flux)",
 			cfg: config.Environment{
 				Spec: config.EnvironmentSpec{
@@ -65,7 +55,7 @@ func TestBuildPlatformResources(t *testing.T) {
 					Operator:         config.OperatorSpec{Image: operatorImage},
 				},
 			},
-			wantResources: 41,
+			wantResources: 42,
 		},
 		{
 			name: "base with service provider",
@@ -79,7 +69,7 @@ func TestBuildPlatformResources(t *testing.T) {
 					},
 				},
 			},
-			wantResources: 42,
+			wantResources: 43,
 		},
 		{
 			name: "base with platform service",
@@ -93,13 +83,13 @@ func TestBuildPlatformResources(t *testing.T) {
 					},
 				},
 			},
-			wantResources: 43,
+			wantResources: 44,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			manager, err := buildPlatformResources("test", &tt.cfg, &tt.fp)
+			manager, err := buildPlatformResources("test", &tt.cfg, nil)
 
 			if tt.wantErr != "" {
 				if err == nil {
@@ -134,6 +124,11 @@ func TestApply(t *testing.T) {
 			wantErr: "ensuring platform cluster",
 		},
 		{
+			name:    "platform cluster client error",
+			fp:      testutils.FakeProvider{ClientErr: fmt.Errorf("client error")},
+			wantErr: "building platform cluster client",
+		},
+		{
 			name:             "cluster already exists proceeds to apply",
 			fp:               testutils.FakeProvider{EnsureCreated: false},
 			wantEnsureCalled: true,
@@ -148,7 +143,11 @@ func TestApply(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.fp.Client == nil && tt.fp.ClientErr == nil {
-				tt.fp.Client = fake.NewClientBuilder().Build()
+				s := runtime.NewScheme()
+				if err := apiextensionsv1.AddToScheme(s); err != nil {
+					t.Fatal(err)
+				}
+				tt.fp.Client = fake.NewClientBuilder().WithScheme(s).Build()
 			}
 
 			log, err := logging.NewLogger(false)
@@ -173,7 +172,7 @@ func TestApply(t *testing.T) {
 				if tt.fp.EnsureCalledWith != "test" {
 					t.Errorf("EnsurePlatformCluster called with %q, want %q", tt.fp.EnsureCalledWith, "test")
 				}
-				if err != context.Canceled {
+				if !errors.Is(err, context.Canceled) {
 					t.Errorf("Apply returned %v, want context.Canceled", err)
 				}
 				return
