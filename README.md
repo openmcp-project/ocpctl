@@ -112,7 +112,7 @@ The following fields are provided to configure the deployed flux instance
 
 #### Discoverable Components
 
-A service provider can declare discoverable components. For each one, ocpctl seeds the OCM resources a service provider needs to resolve components locally — a shared base `Component` plus one `Discovery` object per discovery ID, with their status pre-populated. This replaces a live OCM resolution flow so a service provider can resolve its components in a local environment.
+A service provider can declare discoverable components. For each one, ocpctl seeds the OCM resources a service provider needs to resolve components locally which is a shared base `Component` plus one `Discovery` object per discovery ID, with their status pre-populated. This replaces a live OCM reconciliation flow so a service provider can resolve its components in a local environment.
 
 Components are declared under a service provider's `discoveries` field, keyed by discovery ID:
 
