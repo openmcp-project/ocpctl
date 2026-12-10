@@ -18,6 +18,9 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Configure inotify capacity for kind clusters
+        run: sudo sysctl -w fs.inotify.max_user_instances=8192
+        
       - name: Build ocpctl
         run: go build -o ocpctl .
 
