@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -196,6 +197,80 @@ func TestMergeComponents(t *testing.T) {
 			overlay: nil,
 			want:    nil,
 		},
+		{
+			name: "overlay discoveries replace base discoveries on match",
+			base: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.0",
+					Discoveries: map[string][]ComponentConfig{"crossplane": {{Version: "v1.0.0"}}},
+				},
+			},
+			overlay: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v2.0.0",
+					Discoveries: map[string][]ComponentConfig{"crossplane": {{Version: "v2.0.0"}}},
+				},
+			},
+			want: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v2.0.0",
+					Discoveries: map[string][]ComponentConfig{"crossplane": {{Version: "v2.0.0"}}},
+				},
+			},
+		},
+		{
+			name: "overlay without discoveries keeps base discoveries on match",
+			base: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.0",
+					Discoveries: map[string][]ComponentConfig{"crossplane": {{Version: "v1.0.0"}}},
+				},
+			},
+			overlay: []ComponentSpec{
+				{
+					Name:  "crossplane",
+					Image: "ghcr.io/openmcp-project/images/service-provider-crossplane:v2.0.0",
+				},
+			},
+			want: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v2.0.0",
+					Discoveries: map[string][]ComponentConfig{"crossplane": {{Version: "v1.0.0"}}},
+				},
+			},
+		},
+		{
+			name: "new component in overlay keeps its discoveries",
+			base: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.0",
+					Discoveries: map[string][]ComponentConfig{"providers": {{Name: "provider-btp", Version: "v1.14.0"}}},
+				},
+			},
+			overlay: []ComponentSpec{
+				{
+					Name:  "flux",
+					Image: "ghcr.io/openmcp-project/images/service-provider-flux:v1.0.0",
+				},
+			},
+			want: []ComponentSpec{
+				{
+					Name:        "crossplane",
+					Image:       "ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.0",
+					Discoveries: map[string][]ComponentConfig{"providers": {{Name: "provider-btp", Version: "v1.14.0"}}},
+				},
+				{
+					Name:  "flux",
+					Image: "ghcr.io/openmcp-project/images/service-provider-flux:v1.0.0",
+				},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -204,7 +279,7 @@ func TestMergeComponents(t *testing.T) {
 				t.Fatalf("len = %d, want %d", len(got), len(tt.want))
 			}
 			for i := range got {
-				if got[i] != tt.want[i] {
+				if !reflect.DeepEqual(got[i], tt.want[i]) {
 					t.Errorf("[%d] = %+v, want %+v", i, got[i], tt.want[i])
 				}
 			}

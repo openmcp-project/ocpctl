@@ -23,11 +23,12 @@ type ReadyFn func(ctx context.Context) (bool, error)
 // If External is true, the resource is never created or updated — it is only
 // used as a dependency whose readiness can be checked via ReadyFn.
 type Resource struct {
-	Object       client.Object
-	External     bool
-	MutateFn     MutateFn
-	Dependencies []client.Object
-	ReadyFn      ReadyFn
+	Object         client.Object
+	External       bool
+	MutateFn       MutateFn
+	MutateStatusFn MutateFn
+	Dependencies   []client.Object
+	ReadyFn        ReadyFn
 }
 
 // String returns a human-readable identifier in the form kind/namespace/name.
@@ -145,6 +146,15 @@ func applyCluster(ctx context.Context, c *Cluster, index map[client.Object]resou
 		}
 		log.Debugf("Applied %s (%s)", r, result)
 		summary.Applied = append(summary.Applied, r)
+
+		if r.MutateStatusFn != nil {
+			if err := r.MutateStatusFn(ctx); err != nil {
+				return summary, fmt.Errorf("mutating status for %s: %w", r, err)
+			}
+			if err := c.Client.Status().Update(ctx, r.Object); err != nil {
+				return summary, fmt.Errorf("updating status for %s: %w", r, err)
+			}
+		}
 
 		ready, err = isReady(ctx, r, c.Client)
 		if err != nil {
