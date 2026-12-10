@@ -117,6 +117,8 @@ A service provider can declare discoverable components. For each one, ocpctl see
 Components are declared under a service provider's `discoveries` field, keyed by discovery ID:
 
 ```yaml
+apiVersion: ocpctl.open-control-plane.io/v1alpha1
+kind: Environment
 spec:
   serviceProviders:
     - name: crossplane
