@@ -4,26 +4,26 @@ spec:
   namespace: openmcp-system
   operator:
     # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/openmcp-operator
-    image: ghcr.io/openmcp-project/images/openmcp-operator:v1.3.0
+    image: ghcr.io/openmcp-project/images/openmcp-operator:v1.4.6
   clusterProviders:
     - name: kind
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/cluster-provider-kind
-      image: ghcr.io/openmcp-project/images/cluster-provider-kind:v0.5.0
+      image: ghcr.io/openmcp-project/images/cluster-provider-kind:v0.7.6
   serviceProviders:
     - name: crossplane
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/service-provider-crossplane
-      image: ghcr.io/openmcp-project/images/service-provider-crossplane:v1.0.2
+      image: ghcr.io/openmcp-project/images/service-provider-crossplane:v1.6.0
     - name: flux
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/service-provider-flux
-      image: ghcr.io/openmcp-project/images/service-provider-flux:v1.1.0
+      image: ghcr.io/openmcp-project/images/service-provider-flux:v1.3.6
     - name: ocm
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=open-component-model/images/service-provider-ocm
-      image: ghcr.io/open-component-model/images/service-provider-ocm:v0.3.0
+      image: ghcr.io/open-component-model/images/service-provider-ocm:v0.8.0
     - name: kro
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/service-provider-kro
-      image: ghcr.io/openmcp-project/images/service-provider-kro:v1.1.0
+      image: ghcr.io/openmcp-project/images/service-provider-kro:v1.6.1
   platformServices:
     - name: gateway
       # renovate: datasource=docker registryUrl=https://ghcr.io depName=openmcp-project/images/platform-service-gateway
-      image: ghcr.io/openmcp-project/images/platform-service-gateway:v0.0.14
+      image: ghcr.io/openmcp-project/images/platform-service-gateway:v0.2.9
   flux: {}
