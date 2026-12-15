@@ -23,8 +23,8 @@ github.com/evanphx/json-patch v5.9.11+incompatible h1:ixHHqfcGvxhWkniF1tWxBHA0yb
 github.com/evanphx/json-patch v5.9.11+incompatible/go.mod h1:50XU6AFN0ol/bzJsmQLiYLvXMP4fmwYFNcr97nuDLSk=
 github.com/evanphx/json-patch/v5 v5.9.11 h1:/8HVnzMq13/3x9TPvjG08wUGqBTmZBsCWzjTM0wiaDU=
 github.com/evanphx/json-patch/v5 v5.9.11/go.mod h1:3j+LviiESTElxA4p3EMKAB9HXj3/XEtnUf6OZxqIQTM=
-github.com/fluxcd/flux2/v2 v2.10.1 h1:0lNYpqRE/rVcUjuJLalyWwp2xjXIcZm8P7zSu+J2PDQ=
-github.com/fluxcd/flux2/v2 v2.10.1/go.mod h1:Bf/zLmCc5AC+lc+fNdYegkk9c7jvS9mxCQDCmtFbC+c=
+github.com/fluxcd/flux2/v2 v2.10.2 h1:OpjOWfhzCsaR/OchV0ZgukEZ3UK2RU9TcChM/hoaKP8=
+github.com/fluxcd/flux2/v2 v2.10.2/go.mod h1:HoU4iIeWaMBKRYuY+YuP7aW4R7JXKS8oRyHvddl7izE=
 github.com/fluxcd/pkg/kustomize v1.44.0 h1:S9ExtSX/wuuqQpvpzuRewM+PTeBVD6IHymnVQE1vFhg=
 github.com/fluxcd/pkg/kustomize v1.44.0/go.mod h1:aCvOkEPXgo/35EmlBf3XiA4KPLQAbgNZ/xH22+B5Ols=
 github.com/fluxcd/pkg/tar v1.4.0 h1:E6LKORT7ZBd/1ekX4N/gS9LeKfyLui1lBgne8e5PC8I=

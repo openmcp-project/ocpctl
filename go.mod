@@ -3,7 +3,7 @@ module github.com/openmcp-project/ocpctl
 go 1.27.3
 
 require (
-	github.com/fluxcd/flux2/v2 v2.10.1
+	github.com/fluxcd/flux2/v2 v2.10.2
 	github.com/openmcp-project/cluster-provider-kind v0.7.6
 	github.com/openmcp-project/openmcp-operator/api v1.4.6
 	github.com/spf13/cobra v1.10.2
