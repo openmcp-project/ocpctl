@@ -5,7 +5,7 @@ go 1.27.3
 require (
 	github.com/fluxcd/flux2/v2 v2.10.1
 	github.com/openmcp-project/cluster-provider-kind v0.7.6
-	github.com/openmcp-project/openmcp-operator/api v1.4.6
+	github.com/openmcp-project/openmcp-operator/api v1.5.0
 	github.com/spf13/cobra v1.10.2
 	go.uber.org/zap v1.28.0
 	k8s.io/api v0.37.3
